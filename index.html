@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acertijos Morse Mejorado</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Share Tech Mono', monospace;
+    background: linear-gradient(135deg, #0a0a0a, #001f2f);
+    color: #0ff;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.title {
+    font-size: 48px;
+    font-weight: bold;
+    margin: 20px 0;
+    text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+}
+section {
+    display: none;
+    background: rgba(0,0,0,0.75);
+    border: 2px solid #0ff;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 700px;
+    padding: 30px;
+    margin-bottom: 40px;
+    box-shadow: 0 0 40px #0ff;
+}
+section.active { display: block; }
+pre {
+    font-size: 20px;
+    letter-spacing: 3px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    min-height: 50px;
+}
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(0,255,255,0.05);
+    color: #0ff;
+    font-size: 18px;
+}
+input:focus { outline: none; background: rgba(0,255,255,0.1); }
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(45deg, #00ffff, #0066ff);
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+button:hover {
+    background: linear-gradient(45deg, #0066ff, #00ffff);
+}
+.feedback { margin-top: 10px; font-weight: bold; font-size: 18px; }
+.nav { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+.progress { margin-bottom: 15px; font-size: 18px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="title">Acertijos Morse</div>
+<div id="levelsContainer"></div>
+
+<script>
+// --- Mapeo Morse ---
+const morseMap = {
+  "A": ".-","B": "-...","C": "-.-.","D": "-..","E": ".","F": "..-.",
+  "G": "--.","H": "....","I": "..","J": ".---","K": "-.-","L": ".-..",
+  "M": "--","N": "-.","O": "---","P": ".--.","Q": "--.-","R": ".-.",
+  "S": "...","T": "-","U": "..-","V": "...-","W": ".--","X": "-..-",
+  "Y": "-.--","Z": "--..",
+  "Á": ".--.-","É": "..-..","Í": "..--.","Ó": "---.","Ú": "..--",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-",
+  "5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+  " ": "/"
+};
+
+function textToMorse(text){
+    return text.toUpperCase().split('').map(c => morseMap[c] || '').join(' ');
+}
+
+// --- Frases de ejemplo (tú reemplazas con las tuyas) ---
+const messages = [
+"EL SOL SE PONE EN EL HORIZONTE",
+"LA LLUVIA MOJA EL SUELO SECO",
+"EL VIENTO SOPLA ENTRE LOS ARBOLES",
+"PROGRAMAR ES UN ARTE",
+"LA MENTE HUMANA ES INCREIBLE",
+"EL RIO FLUYE SIN DETENERSE",
+"LA ESTRELLA BRILLA EN EL CIELO NOCTURNO",
+"LA PACIENCIA TODO LO ALCANZA",
+"EL AMOR ES UN SENTIMIENTO PURO",
+"LA AVENTURA TE HACE CRECER",
+"EL CONOCIMIENTO ES PODER",
+"LA MUSICA ELEVA EL ESPIRITU",
+"EL LIBRO ABRE NUEVAS PUERTAS",
+"LA CIENCIA EXPLORA EL MUNDO",
+"EL DESAFIO FORTALECE EL CARACTER",
+"LA NATURALEZA INSPIRA TRANQUILIDAD",
+"EL TIEMPO PASA SIN DETENERSE",
+"LA AMISTAD ES UN TESORO",
+"EL JUEGO DIVIERTE Y ENSEÑA",
+"LA IMAGINACION CREA REALIDADES",
+"EL CIELO ES AZUL EN EL DIA",
+"LA NOCHE TRAE ESTRELLAS",
+"EL MAR REFLEJA LA LUZ",
+"LA MONTAÑA IMPONE RESPETO",
+"EL BOSQUE ESCONDE SECRETOS",
+"EL ANIMAL ENCUENTRA SU CAMINO",
+"LA FLOR ABRE SUS PETALOS",
+"EL PÁJARO VUELA LIBRE",
+"EL PEZ NADA PROFUNDO",
+"LA ENERGIA SE MUEVE CONSTANTE",
+"EL FUEGO QUEMA PERO ILUMINA",
+"EL HOMBRE BUSCA SABIDURIA",
+"LA MUJER INSPIRA CON SU FUERZA",
+"LA FELICIDAD SURGE DE PEQUEÑOS DETALLES",
+"EL SILENCIO HABLA EN LA SOLEDAD",
+"EL RUIDO CONFUNDE LA MENTE",
+"LA LUZ ILUMINA EL CAMINO",
+"LA OSCURIDAD ESCONDE MISTERIOS",
+"EL TIEMPO CURA TODAS LAS HERIDAS",
+"LA MEMORIA GUARDA RECUERDOS",
+"EL SUEÑO TRAE IDEAS",
+"LA REALIDAD ES DIFERENTE A LA IMAGINACION",
+"EL ARTE EXPRESA SENTIMIENTOS",
+"LA POESIA INSPIRA EL ALMA",
+"EL TEATRO MUESTRA HISTORIAS",
+"LA MUSICA CAMBIA EMOCIONES",
+"EL LIBRO ABRE MENTES",
+"EL PENSAMIENTO CREA MUNDOS",
+"LA DECISION DIRIGE EL DESTINO",
+"EL PLAN FUNCIONA CON CONSTANCIA",
+"LA ACCION GENERA RESULTADOS",
+"EL MOVIMIENTO TRANSFORMA",
+"LA PACIENCIA SE RECOMPENSA",
+"EL ESFUERZO DA FRUTOS",
+"LA DISCIPLINA CONSTRUYE CARACTER",
+"EL VALOR SUPERA EL MIEDO",
+"LA HONESTIDAD CREA CONFIANZA",
+"EL RESPETO SE MANTIENE",
+"LA HUMILDAD ES VIRTUD",
+"EL AMOR VENCE TODO",
+"LA AMISTAD PERDURA",
+"EL CORAJE IMPULSA A ADELANTE",
+"LA INNOVACION SURGE DEL ERROR",
+"EL INVENTO RESUELVE PROBLEMAS",
+"LA CREATIVIDAD NO TIENE LIMITES",
+"EL TALENTO SE PRACTICA",
+"LA HABILIDAD SE MEJORA",
+"EL ESTUDIO ILUMINA",
+"LA EDUCACION ABRE PUERTAS",
+"EL CONSEJO ORIENTA",
+"LA EXPERIENCIA ENSEÑA",
+"EL RECUERDO PERDURA",
+"LA MEMORIA GUARDA",
+"EL SUEÑO SE REALIZA",
+"LA META SE ALCANZA",
+"EL LOGRO SE CELEBRA",
+"LA VICTORIA LLEGA",
+"EL TRIUNFO ES DULCE",
+"LA FELICIDAD ABUNDA",
+"EL AMOR SE SIENTE",
+"LA PAZ REINA",
+"EL ORDEN IMPERA",
+"LA JUSTICIA TRIUNFA",
+"EL RESPETO MUTUO",
+"LA FUERZA IMPACTA",
+"EL CORAJE SUPERA OBSTACULOS",
+"LA CONSTANCIA PREMIADA",
+"EL SACRIFICIO RENUEVA",
+"LA GRATITUD SE SIENTE",
+"EL CUIDADO IMPORTA",
+"LA ATENCION OBSERVA",
+"EL TRABAJO SE HACE",
+"LA COLABORACION SUMA",
+"EL EQUIPO TRIUNFA",
+"LA UNION FORTALECE",
+"EL LIDER GUIA",
+"LA DECISION DIRIGE",
+"EL CAMBIO TRANSFORMA",
+"LA OPORTUNIDAD SURGE",
+"EL RETO DESAFIA",
+"LA AVENTURA EMOCIONA",
+"EL VIAJE COMIENZA",
+"LA EXPLORACION INSPIRA",
+"EL DESCUBRIMIENTO SORPRENDE",
+"LA SORPRESA AGRADA",
+"EL JUEGO DIVIERTE",
+"LA COMPETENCIA MOTIVA",
+"EL DEPORTE ENERGIZA",
+"LA MUSICA RELAJA",
+"EL ARTE EMOCIONA",
+"LA POESIA INSPIRA",
+"EL LIBRO ENSEÑA",
+"LA PELICULA IMPACTA",
+"EL TEATRO SORPRENDE",
+"LA FOTOGRAFIA CAPTURA",
+"EL DIBUJO CREA",
+"LA PINTURA EXPRESA",
+"EL COLOR ALEGRA",
+"LA LUZ ILUMINA",
+"EL SONIDO ENVUELVE",
+"LA SILUETA MUESTRA",
+"EL MOVIMIENTO VIVE",
+"LA NATURALEZA ASOMBRA",
+"EL CIELO ADMIRA",
+"LA TIERRA NUTRE",
+"EL MAR TRANQUILIZA",
+"LA MONTAÑA IMPONE",
+"EL RIO FLUYE",
+"EL BOSQUE PROTEGE",
+"LA FLOR ALEGRA",
+"EL ANIMAL ENSEÑA",
+"LA AVE VUELA",
+"EL PEZ NADA",
+"LA ENERGIA CIRCULA",
+"EL FUEGO ILUMINA",
+"EL AIRE MUEVE",
+"LA VENTANA ABRE",
+"LA PUERTA CIERRA",
+"EL CAMINO GUIA",
+"LA RUTA SIGUE",
+"EL DESTINO ESPERA",
+"LA OPORTUNIDAD LLAMA",
+"EL MOMENTO LLEGA",
+"LA HORA PASA",
+"EL MINUTO VUELA",
+"EL SEGUNDO IMPORTA",
+"LA PACIENCIA ESPERA",
+"EL TIEMPO DECIDE",
+"LA VIDA CONTINUA",
+"EL UNIVERSO SE EXPANDE",
+"LA ESTRELLA CADENTE SORPRENDE",
+"EL PLANETA GIRA RAPIDO",
+"EL SATELITE ORBITA CONSTANTEMENTE",
+"LA TECNOLOGIA AVANZA SIN PARAR",
+"EL ROBOT TRABAJA EFICIENTE",
+"LA INTELIGENCIA ARTIFICIAL CRECE",
+"EL SISTEMA FUNCIONA PERFECTO",
+"LA RED CONECTA MUNDOS",
+"EL MUNDO CAMBIA CONSTANTEMENTE",
+"LA CIUDAD CRECE SIN DESCANSO",
+"EL PUEBLO SE LEVANTA UNIDO",
+"LA HISTORIA SE REPITE A VECES",
+"EL LIBRO NUNCA MIENTE",
+"LA PALABRA CONQUISTA MENTES",
+"EL MENSAJE VIAJA LEJOS",
+"LA CARTA LLEGA RAPIDA",
+"EL PAQUETE SE ENVIA CORRECTO",
+"LA COMUNICACION ES CLAVE",
+"EL TELEFONO SUENA FUERTE",
+"LA RADIO EMITE SEÑALES",
+"EL VIDEO SE VE CLARO",
+"LA FOTO SE TOMA PERFECTA",
+"EL PENSAMIENTO FLUYE LIBRE",
+"LA IDEA SURGE INTUITIVA",
+"EL PROYECTO AVANZA CONSTANTE",
+"LA META SE LOGRA PASO A PASO",
+"EL OBJETIVO SE CUMPLE FINALMENTE",
+"LA DECISION ES IMPORTANTE SIEMPRE",
+"EL PLAN SE EJECUTA CORRECTAMENTE",
+"LA ACCION GENERA RESULTADO EFECTIVO",
+"EL MOVIMIENTO NO PARA NUNCA",
+"LA ENERGIA SE TRANSFORMA CONSTANTEMENTE",
+"EL CAMBIO LLEGA INEVITABLE",
+"LA TRANSFORMACION OCURRE DESDE DENTRO",
+"EL CRECIMIENTO ES CONSTANTE Y LENTO",
+"LA EVOLUCION SUCEDE NATURALMENTE",
+"EL DESARROLLO CONTINUA DIARIO",
+"LA INNOVACION SURGE DE LA NECESIDAD",
+"EL INVENTO FUNCIONA SIN ERRORES",
+"LA CREATIVIDAD FLORECE EN SILENCIO",
+"EL TALENTO SE MUESTRA CLARAMENTE",
+"LA HABILIDAD SE PRACTICA CADA DIA",
+"EL ESTUDIO DA FRUTOS PRONTO",
+"LA EDUCACION FORMA FUTUROS",
+"EL CONOCIMIENTO ILUMINA CAMINOS",
+"LA SABIDURIA ORIENTA DECISIONES",
+"EL CONSEJO AYUDA A MEJORAR",
+"LA EXPERIENCIA ENSEÑA LECCIONES",
+"EL RECUERDO PERDURA EN EL TIEMPO",
+"LA MEMORIA GUARDA HISTORIAS",
+"EL SUEÑO SE REALIZA CON ESFUERZO",
+"LA META SE ALCANZA POCO A POCO",
+"EL LOGRO SE CELEBRA CONTENTO",
+"LA VICTORIA LLEGA CON DETERMINACION",
+"EL TRIUNFO ES DULCE Y SATISFACTORIO",
+"LA FELICIDAD ABUNDA EN EL CORAZON",
+"EL AMOR SE SIENTE VERDADERAMENTE",
+"LA PAZ REINA ENTRE LOS SERES",
+"EL ORDEN IMPERA EN EL LUGAR",
+"LA JUSTICIA TRIUNFA SIEMPRE",
+"EL RESPETO MUTUO SE MANTIENE",
+"LA HONESTIDAD PERDURA EN EL TIEMPO"
+];
+
+const levelsContainer = document.getElementById('levelsContainer');
+
+messages.forEach((msg, i) => {
+    const morseMsg = textToMorse(msg);
+    const section = document.createElement('section');
+    section.id = `level${i+1}`;
+    if(i===0) section.classList.add('active');
+    section.innerHTML = `
+        <div class="progress">Nivel <span id="currentLevel">${i+1}</span> / ${messages.length}</div>
+        <h3>Nivel ${i+1}</h3>
+        <p>Descifra el mensaje Morse:</p>
+        <pre id="morse${i+1}"></pre>
+        <input type="text" id="answer${i+1}" placeholder="Tu respuesta">
+        <button id="btn${i+1}">Enviar</button>
+        <div class="feedback" id="feedback${i+1}"></div>
+        <div class="nav">
+            ${i>0 ? `<button onclick="prevLevel(${i+1})">← Anterior</button>` : ''}
+            ${i<messages.length-1 ? `<button onclick="nextLevel(${i+1})">Siguiente →</button>` : ''}
+        </div>
+    `;
+    levelsContainer.appendChild(section);
+
+    // --- Animar Morse letra por letra ---
+    const morseElem = document.getElementById(`morse${i+1}`);
+    let index = 0;
+    function animateMorse(){
+        if(index <= morseMsg.length){
+            morseElem.textContent = morseMsg.slice(0,index);
+            index++;
+            setTimeout(animateMorse, 50); // velocidad de animación
+        }
+    }
+    if(i===0) animateMorse();
+});
+
+// --- Funciones ---
+function normalize(text){
+    return text.trim().toUpperCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, '') // quita acentos
+        .replace(/\s+/g,' '); // normaliza espacios
+}
+
+function checkAnswer(num){
+    const userInput = document.getElementById(`answer${num}`).value;
+    const feedback = document.getElementById(`feedback${num}`);
+    const correct = normalize(messages[num-1]);
+    if(normalize(userInput) === correct){
+        feedback.textContent = "¡Correcto! ✅";
+        feedback.style.color = "#0f0";
+    } else {
+        feedback.textContent = "Incorrecto. ❌ Intenta otra vez.";
+        feedback.style.color = "#f00";
+    }
+}
+
+// --- Navegación ---
+function showLevel(num){
+    document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+    const section = document.getElementById(`level${num}`);
+    if(section){
+        section.classList.add('active');
+        const morseMsg = textToMorse(messages[num-1]);
+        let morseElem = document.getElementById(`morse${num}`);
+        let index = 0;
+        function animateMorse(){
+            if(index <= morseMsg.length){
+                morseElem.textContent = morseMsg.slice(0,index);
+                index++;
+                setTimeout(animateMorse, 50);
+            }
+        }
+        animateMorse();
+        window.scrollTo({top:0, behavior:'smooth'});
+    }
+}
+
+function nextLevel(current){ if(current < messages.length) showLevel(current+1); }
+function prevLevel(current){ if(current > 1) showLevel(current-1); }
+
+// --- Tecla Enter para enviar ---
+messages.forEach((_, i) => {
+    const input = document.getElementById(`answer${i+1}`);
+    const btn = document.getElementById(`btn${i+1}`);
+    input.addEventListener('keyup', (e)=>{ if(e.key==="Enter") btn.click(); });
+    btn.addEventListener('click', ()=> checkAnswer(i+1));
+});
+</script>
+</body>
+</html>
